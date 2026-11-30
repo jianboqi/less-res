@@ -11,7 +11,7 @@ This release provides the optical properties of atmospheric gases, aerosols, liq
 
 ## 1. Download tables automatically
 
-Install the atmosphere dependencies with `pip install "less3d[atmosphere]"`.
+Use `pip install less3d` to install LESS with its table-reading and download dependencies.
 The examples below require a LESS version with the `data_dir` parameter.
 Create your atmosphere and run the simulation from your project folder.
 LESS uses verified local tables first and downloads the missing tables needed by the simulation.
@@ -88,7 +88,7 @@ Please cite the original sources listed in the manifests and H5 metadata when us
 
 ### 1. 自动下载
 
-用 `pip install "less3d[atmosphere]"` 安装读表依赖。下面的示例适用于提供
+用 `pip install less3d` 安装 LESS 和读表依赖。下面的示例适用于提供
 `data_dir` 参数的 LESS 版本。从项目目录运行模拟，LESS 会先校验并读取本地光学表，
 只下载所选气体、粒子和波段缺少的文件。
 
