@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LESS 大气光学库波长覆盖</title>
+<style>
+:root { color-scheme:light; font: 16px/1.65 system-ui,sans-serif; color:#15252c; background:#eef2f0; }
+body { margin:0 auto; padding:clamp(1rem,4vw,3.5rem); max-width:1050px; }
+h1,h2 {line-height:1.2; letter-spacing:-.03em;}
+h1 {font-size:clamp(2rem,6vw,3.45rem); margin:.45em 0 .28em;}
+h2 {font-size:1.65rem; margin:0 0 .8rem;}
+a {color:#166351;}
+section {padding:clamp(.8rem,2.5vw,1.8rem); margin:1.7rem 0; border:1px solid #c6d3cd; border-radius:14px; background:#fcfdfc;}
+.legend {display:flex; flex-wrap:wrap; gap:.35rem 1.4rem; margin:1rem 0; padding:0; list-style:none;}
+.legend li {display:flex; align-items:center; gap:.45rem;}
+.swatch {width:14px; height:14px; border-radius:3px;}
+.pass {background:#1e725c;} .limited {background:#367887;} .nodes {background:repeating-linear-gradient(115deg,#526994,#526994 4px,#aebbd5 4px,#aebbd5 7px);}
+.archive {background:#7c858a;} .issue {background:#ffd04f;}
+.axis {position:relative; height:2rem; margin-left:11.5rem; border-bottom:1px solid #b6c6c4; }
+.tick {position:absolute; bottom:0; width:1px; height:6px; background:#8da29f;}
+.tick span {position:absolute; bottom:6px; white-space:nowrap; transform:translateX(-50%); font-size:.77rem;}
+.tick:first-child span {transform:none;} .tick:last-child span {transform:translateX(-100%);}
+summary {display:grid; grid-template-columns:11rem 1fr; gap:.5rem; align-items:center; min-height:2.5rem; cursor:pointer; }
+summary span:first-child {font-weight:650;}
+summary:focus-visible {outline:2px solid #166351; outline-offset:2px;}
+.track {position:relative; display:block; height:.83rem; border-radius:5px;}
+.track i {position:absolute; height:100%; min-width:3px; top:0; border-inline:1px solid #8e6920; box-sizing:border-box;}
+.track .seam {width:2px; min-width:2px; border:0; background:#fcfdfc; opacity:.9;}
+.detail {margin:0 .25rem .7rem 11.5rem; padding:.7rem .9rem; background:#eff4f2; border-radius:6px;}
+.detail p {margin:0 .1rem .4rem;} .detail ul {margin:.35rem 0 0; padding-left:1.3rem;}
+small {color:#45605e;}
+@media (max-width:620px) {summary{grid-template-columns:6.8rem 1fr;} .axis,.detail{margin-left:7.3rem;}}
+</style>
+<h1>大气光学库波长覆盖</h1>
+<p><a href="https://github.com/jianboqi/less-res/blob/main/FILES.md">文件下载与放置路径 / Download and file locations</a></p>
+<p>点开组分查看来源、可用状态和已知缺口。波长为真空波长，单位 µm。</p>
+<ul class="legend" aria-label="图例">
+<li><i class="swatch pass"></i>已验收</li><li><i class="swatch limited"></i>限已记录条件</li>
+<li><i class="swatch nodes"></i>仅源节点</li><li><i class="swatch archive"></i>归档候选</li>
+<li><i class="swatch issue"></i>缺数据或验收超限</li>
+</ul>
+<main></main>
+<p><a href="atmospheric-optics-database-plan.md">逐项覆盖与验收</a> ·
+<a href="../../python/less/data/atmospheric-optics-database/shortwave/README.md">短波库说明</a> ·
+<a href="../../python/less/data/atmospheric-optics-database/thermal/README.md">热红外库说明</a></p>
+<script type="application/json" id="coverage">[
+  {
+    "label": "热红外 · 3.125–14 µm",
+    "range": [
+      3125,
+      14000
+    ],
+    "ticks": [
+      3125,
+      5000,
+      8000,
+      10000,
+      12000,
+      14000
+    ],
+    "seam": 8000,
+    "rows": [
+      [
+        "九种气体",
+        "pass",
+        {
+          "source": "HITRAN2024 单分子谱线、TIPS-2025 配分函数",
+          "summary": "九种气体合算在六条标准廓线通过 218/218 窗。"
+        }
+      ],
+      [
+        "CIA",
+        "limited",
+        {
+          "source": "HITRAN CIA 实验截面与来源温区",
+          "summary": "支持已登记的碰撞对及温度范围。",
+          "limitations": [
+            {
+              "interval_nm": [
+                3390,
+                3410
+              ],
+              "message": "冷态干氮源数据缺口，实测暖态谱扰动超过原阈值。"
+            },
+            {
+              "interval_nm": [
+                4959.51,
+                5000.25
+              ],
+              "message": "约 5 µm 的冷态 N₂ 吸收缺少适用源谱，部分干氮残差为负；精确缺项按碰撞对及层温报告。"
+            }
+          ]
+        }
+      ],
+      [
+        "水汽连续吸收",
+        "pass",
+        {
+          "source": "AER MT_CKD 4.3（H₂O 自连续和外连续）",
+          "summary": "保留源谱网格和 25 cm⁻¹ 线底处理；六廓线合算已通过。"
+        }
+      ],
+      [
+        "瑞利散射",
+        "pass",
+        {
+          "source": "短波 3125 nm 瑞利锚点及 λ⁻⁴ 延伸",
+          "summary": "保留整段分子散射；3.125 和 8 µm 接缝已验。"
+        }
+      ],
+      [
+        "黑碳",
+        "limited",
+        {
+          "source": "OPAC 干态烟炱复折射率和粒径；Mie",
+          "summary": "干态，适用范围按表内源状态及已测场景。"
+        }
+      ],
+      [
+        "海盐",
+        "limited",
+        {
+          "source": "OPAC/GADS 海盐复折射率和粒径；Mie",
+          "summary": "使用已存源湿度。",
+          "state_notice": "Thermal sea salt uses RH 0, 50, 70, 80, 90, 95, 98 or 99%; humidity interpolation is unavailable."
+        }
+      ],
+      [
+        "水溶性气溶胶",
+        "limited",
+        {
+          "source": "OPAC 水溶性组分复折射率和粒径；Mie",
+          "summary": "按八个源湿度取值，湿度插值超限。",
+          "state_notice": "Thermal water-soluble aerosol uses RH 0, 50, 70, 80, 90, 95, 98 or 99%; humidity interpolation exceeded acceptance limits.",
+          "limitations": [
+            {
+              "interval_nm": [
+                3390,
+                3390
+              ],
+            "message": "RH 98% 留出，τ=0.8，复测辐亮度差上界约 0.299%。"
+            },
+            {
+              "interval_nm": [
+                9000,
+                9000
+              ],
+            "message": "RH 98% 留出，τ=0.2，复测辐亮度差上界约 0.186%。"
+            }
+          ]
+        }
+      ],
+      [
+        "矿尘",
+        "archive",
+        {
+          "source": "OPAC 4.0、SOLV2 双峰粒径、非球形矿尘散射核和直接解",
+          "summary": "两片保留为归档候选，热红外按名称读取暂不可用。",
+          "limitations": [
+            {
+              "interval_nm": [
+                7691.665,
+                7691.665
+              ],
+              "message": "旧核接缝后向相函数超限。"
+            },
+            {
+              "interval_nm": [
+                8746.104,
+                8930.195
+              ],
+              "message": "旧核接缝和大粒径尾部仍有吸收、相函数及高光学厚度透过率超限；本轮不复测。"
+            }
+          ]
+        }
+      ],
+      [
+        "液水云",
+        "limited",
+        {
+          "source": "Rowe（240、253、263、273 K）；Hale–Querry（298.15 K）；Mie",
+          "summary": "正式表提供上述五个温度和 5、10、20 µm 有效半径；温度和半径仅按表列状态选择。",
+          "state_notice": "Thermal liquid-water tables provide 240, 253, 263, 273 or 298.15 K and effective radii of 5, 10 or 20 µm. Temperature and radius interpolation are outside this catalog's released scope.",
+          "limitations": [
+            {
+              "interval_nm": [
+                3600,
+                3600
+              ],
+              "message": "253 K、20 µm 水温留出仍超限。"
+            },
+            {
+              "interval_nm": [
+                9125,
+                14000
+              ],
+              "message": "冷云节点间水温插值仍有超限；9.4 µm、5 µm 半径的 253、263 K 留出复测上界分别约 1.67%、0.981%。"
+            }
+          ],
+          "notices": [
+            {
+              "interval_nm": [
+                11800,
+                12800
+              ],
+              "state": {
+                "temperature_k": 263,
+                "effective_radius_um": 20
+              },
+              "message": "The 263 K, 20 µm state has an unresolved phase-function leave-out for MODIS B32. The reported coupled radiance passed in the tested geometry."
+            }
+          ]
+        }
+      ],
+      [
+        "冰云",
+        "nodes",
+        {
+          "source": "Baum v3.6 三种冰晶形态原始标量 P11 与光学量",
+          "summary": "按表列波长、形态及有效直径取值，在已测源节点完成耦合验收。",
+          "state_notice": "Use a stored Baum v3.6 wavelength and effective diameter; interpolation between them and source-limited weak absorption are outside the released scope.",
+          "limitations": [
+            {
+              "interval_nm": [
+                3125,
+                14000
+              ],
+              "message": "源节点间相函数前向/后向留出与弱吸收精度均受限，运行时要求精确源波长和直径。"
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "label": "短波 · 0.25–3.125 µm",
+    "range": [
+      250,
+      3125
+    ],
+    "ticks": [
+      250,
+      900,
+      1600,
+      2400,
+      3125
+    ],
+    "seam": 900,
+    "seamOnly": "液水云",
+    "rows": [
+      [
+        "九种气体",
+        "limited",
+        {
+          "source": "HITRAN 逐线及实验截面，另含 Bremen 等有适用范围的补充来源",
+          "summary": "九种气体按各自谱段、温压和来源查表。臭氧近红外总吸收有缺口。",
+          "limitations": [
+            {
+              "interval_nm": [
+                1100,
+                1429.249
+              ],
+              "message": "臭氧近红外：部分区间缺总截面。适用的红端用 HITRAN 线翼；需显式选择的近似见短波说明。"
+            }
+          ]
+        }
+      ],
+      [
+        "CIA",
+        "limited",
+        {
+          "source": "HITRAN CIA 实验截面",
+          "summary": "文件覆盖来源碰撞对及其状态。",
+          "limitations": [
+            {
+              "interval_nm": [
+                668.203444,
+                671.231038
+              ],
+              "message": "O₂–O₂ 296 K 开区间按已记录的透明近似。"
+            }
+          ]
+        }
+      ],
+      [
+        "瑞利散射",
+        "pass",
+        {
+          "source": "360 ppm CO₂ 标准干空气瑞利表",
+          "summary": "250–3125 nm 每 1 nm 一个节点。"
+        }
+      ],
+      [
+        "黑碳",
+        "limited",
+        {
+          "source": "OPAC 烟炱；Mie",
+          "summary": "250–3125 nm 干态。"
+        }
+      ],
+      [
+        "海盐",
+        "limited",
+        {
+          "source": "OPAC/GADS 海盐；Mie",
+          "summary": "RH 0% 或 50–99%；0–50% 缺干湿相变资料。"
+        }
+      ],
+      [
+        "水溶性气溶胶",
+        "limited",
+        {
+          "source": "OPAC 水溶性粒子；Mie",
+          "summary": "RH 0% 或 50–99%。"
+        }
+      ],
+      [
+        "矿尘",
+        "limited",
+        {
+          "source": "Dubovik 椭球核、SOLV2、OPAC 4.0",
+          "summary": "250–3125 nm 的 SOLV2 双峰非球形矿尘分布。"
+        }
+      ],
+      [
+        "液水云",
+        "limited",
+        {
+          "source": "Rowe、Hale–Querry 与短波补充折射率；Mie",
+          "summary": "分片边界 0.9 µm。",
+          "limitations": [
+            {
+              "interval_nm": [
+                250,
+                666.68373
+              ],
+              "message": "240、253 K 缺液水折射率实部；两温度从 666.68373 nm 起可用。"
+            }
+          ]
+        }
+      ],
+      [
+        "冰云",
+        "nodes",
+        {
+          "source": "Baum v3.6 三种冰晶形态",
+          "summary": "按已验收源节点。部分一般形态混合节点、节点间相函数和弱吸收按独立记录限制。",
+          "limitations": [
+            {
+              "interval_nm": [
+                250,
+                1210
+              ],
+              "message": "已登记的耦合源节点辐亮度验收从 1210 nm 开始。"
+            },
+            {
+              "interval_nm": [
+                1210,
+                1640
+              ],
+              "message": "部分一般形态混合节点在冰水路径 100 g/m² 下置信上界未通过。"
+            }
+          ]
+        }
+      ]
+    ]
+  }
+]</script>
+<script>
+const el = (tag, text, className) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
+const units = value => (value / 1000).toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+const names = {pass:"已验收",limited:"限已记录条件",nodes:"仅源节点",archive:"归档候选"};
+for (const block of JSON.parse(document.querySelector("#coverage").textContent)) {
+  const [start, stop] = block.range;
+  const pos = nm => (nm - start) / (stop - start) * 100;
+  const section = el("section");
+  const axis = el("div", "", "axis");
+  for (const value of block.ticks) {
+    const tick = el("div", "", "tick");
+    tick.style.left = pos(value) + "%";
+    tick.append(el("span", units(value)));
+    axis.append(tick);
+  }
+  section.append(el("h2", block.label), axis);
+  for (const [name, status, row] of block.rows) {
+    const item = el("details");
+    const caption = el("summary");
+    const track = el("span", "", "track " + status);
+    track.setAttribute("aria-label", names[status]);
+    for (const gap of row.limitations ?? []) {
+      const [low, high] = gap.interval_nm;
+      const marker = el("i", "", "issue");
+      marker.style.left = pos(low) + "%";
+      marker.style.width = (pos(high) - pos(low)) + "%";
+      marker.title = gap.message;
+      track.append(marker);
+    }
+    if (!block.seamOnly || name === block.seamOnly) {
+      const seam = el("i", "", "seam");
+      seam.style.left = pos(block.seam) + "%";
+      seam.title = units(block.seam) + " µm 分片接缝";
+      track.append(seam);
+    }
+    caption.append(el("span", name), track);
+    const detail = el("div", "", "detail");
+    detail.append(el("p", names[status] + " · " + row.summary), el("p", "来源 · " + row.source));
+    if (row.limitations?.length) {
+      const list = el("ul");
+      for (const {interval_nm:[low,high],message} of row.limitations) {
+        const range = low === high ? units(low) : units(low) + "–" + units(high);
+        list.append(el("li", range + " µm · " + message));
+      }
+      detail.append(list);
+    }
+    item.append(caption, detail);
+    section.append(item);
+  }
+  document.querySelector("main").append(section);
+}
+</script>

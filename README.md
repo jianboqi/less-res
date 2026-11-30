@@ -1,6 +1,6 @@
 # LESS Atmospheric Optics Database 0.1.0
 
-[中文说明](#中文说明)
+[中文说明](#中文说明) · [各文件放在哪里 / File locations](FILES.md) · [在线覆盖图 / Online coverage](https://jianboqi.github.io/less-res/)
 
 This release provides the optical properties of atmospheric gases, aerosols, liquid-water clouds, and ice clouds for simulations with LESS. The database version is independent of the LESS software version.
 
@@ -9,24 +9,63 @@ This release provides the optical properties of atmospheric gases, aerosols, liq
 | Shortwave | 0.25–3.125 µm | Gas absorption, collision-induced absorption (CIA), Rayleigh scattering, aerosols, and liquid and ice cloud optics |
 | Thermal infrared | 3.125–14 µm | Gas absorption, CIA, water-vapor continuum absorption, Rayleigh scattering, aerosols, and liquid and ice cloud optics |
 
-## Get the data
+## 1. Download tables automatically
 
-Download the files you need from the [0.1.0 release](https://github.com/jianboqi/less-res/releases/tag/atmospheric-optics-v0.1.0). The [file list](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/assets.json) gives install paths, sizes and SHA-256 checksums. Install the manifests and the H5 files you need with this layout:
+Install the atmosphere dependencies with `pip install "less3d[atmosphere]"`.
+The examples below require a LESS version with the `data_dir` parameter.
+Create your atmosphere and run the simulation from your project folder.
+LESS uses verified local tables first and downloads the missing tables needed by the simulation.
 
-```text
-atmospheric-optics-database/
-├── manifest.json
-├── shortwave/
-│   └── manifest.json
-└── thermal/
-    └── manifest.json
-```
+~~~python
+from less.atmosphere.coupled import Atmosphere3D
 
-Save [the database manifest](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/manifest.json) at the root, [the shortwave manifest](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/shortwave-manifest.json) as `shortwave/manifest.json`, and [the thermal manifest](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/thermal-manifest.json) as `thermal/manifest.json`. The H5 paths in the file list are relative to the root. For thermal gas absorption, pass the root or its `thermal/` directory to `Atmosphere3D(absorption_database=...)`. For manually installed shortwave gases, pass the root or its `shortwave/` directory as `gas_database` and select the gas names in `absorption_database`.
+air = Atmosphere3D.standard(
+    "us76", absorption_database=["O3", "NO2"],
+    include_rayleigh=True, aerosol="sea_salt", aot550=0.15,
+    aerosol_relative_humidity_percent=80,
+)
+~~~
 
-The thermal library uses 3.125–8 and 8–14 µm shards. A wavelength of exactly 8 µm uses the upper shard. A sensor response spanning 8 µm uses both. Shortwave liquid-water optics use two shards with a boundary at 0.9 µm.
+Attach `air` to `less.Illumination(source=less.Sun(zenith=30), atmosphere=air)`
+and run an optical sensor, for example with bands at 450, 550 and 625 nm.
+`absorption_database` selects gas absorption, `include_rayleigh` enables
+molecular scattering and `aot550` sets the amount of aerosol. For a
+`ThermalImager`, select the official thermal gas, CIA and water-continuum
+tables with `absorption_database="thermal"`. Supply the trace gas abundances
+for the scene. The thermal and cloud examples give the complete setup.
+[English tutorial](https://lessrt.org/less3-doc/en/16-illumination-and-atmosphere.html)
 
-To use this release as a download mirror, set `LESS_ATMOSPHERE_MIRROR` to `https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0`. LESS checks local files and its cache first. Files already retrieved can be reused with `LESS_ATMOSPHERE_OFFLINE=1`. For older LESS releases, set the mirror explicitly to use the new download address. Thermal simulations that read the database require a LESS build with thermal `Atmosphere3D` support.
+## 2. Download manually or prepare a complete library
+
+Click the filenames under **Assets** on the release page. Keep the original names.
+Put the H5 files in the matching library folder. For example:
+
+~~~text
+data/
+└── atmospheric-optics-database/
+    ├── shortwave/
+    │   └── O3.h5
+    └── thermal/
+        └── O3-8000-14000nm.h5
+~~~
+
+LESS also accepts the component subdirectories used by automatic downloads.
+The file list identifies each asset's library and provides its SHA-256 checksum.
+The catalog already ships with LESS. If the tables are on another drive, pass
+the parent data folder, such as `data_dir="D:/LESS/data"`, to `Atmosphere3D`
+and to the cloud optical table functions.
+[Data release](https://github.com/jianboqi/less-res/releases/tag/atmospheric-optics-v0.1.0) · [File list](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/assets.json)
+
+For offline work, download all tables for one library and copy the resulting
+directory to your offline project. Use `library="thermal"` for thermal or omit
+`library` for both. The shortwave library takes about 3.94 GB and the thermal
+library about 7.08 GB.
+
+~~~python
+from less.atmosphere import download_optics_data
+
+download_optics_data(data_dir="data", library="shortwave")
+~~~
 
 ## Coverage and sources
 
@@ -42,11 +81,52 @@ Please cite the original sources listed in the manifests and H5 metadata when us
 
 ## 中文说明
 
-本版提供 LESS 模拟所需的大气气体、气溶胶、液水云和冰云光学数据。数据版本 **0.1.0** 独立于 LESS 软件版本。短波覆盖 **0.25–3.125 µm**，热红外覆盖 **3.125–14 µm**。
+短波覆盖 **0.25–3.125 µm**，热红外覆盖 **3.125–14 µm**。数据库版本 **0.1.0**
+独立于 LESS 软件版本。
 
-从 [0.1.0 发布页](https://github.com/jianboqi/less-res/releases/tag/atmospheric-optics-v0.1.0) 下载所需文件。[资产清单](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/assets.json)列出相对于总目录的安装路径、大小与 SHA-256。在 `atmospheric-optics-database/` 下保存总清单 `manifest.json`，将两份分库清单分别保存为 `shortwave/manifest.json` 和 `thermal/manifest.json`。做热红外气体吸收时，可将总目录或 `thermal/` 传给 `Atmosphere3D(absorption_database=...)`。使用本地短波气体数据时，将总目录或 `shortwave/` 传给 `gas_database`，并在 `absorption_database` 指定气体名称。短波液水云在 0.9 µm 分片。热红外在 8 µm 分片，恰好 8 µm 读上片，跨界的传感器响应读两片。
+### 1. 自动下载
 
-打开[波长覆盖图](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/wavelength-coverage.html)，点开各组分可查看来源、适用条件和缺口。热红外九种气体、碰撞诱导吸收和水汽连续吸收的合算通过六条标准廓线的 218 个窗口。约 3.39 和 5 µm 的冷态碰撞诱导吸收尚缺适用资料，受影响的请求会提示缺项。热红外海盐和水溶性粒子使用表列湿度，液水云使用表列温度和半径，冰云使用 Baum v3.6 源节点。热红外矿尘文件供参考，当前无法在 LESS 中按名称选择。
+用 `pip install "less3d[atmosphere]"` 安装读表依赖。下面的示例适用于提供
+`data_dir` 参数的 LESS 版本。从项目目录运行模拟，LESS 会先校验并读取本地光学表，
+只下载所选气体、粒子和波段缺少的文件。
 
-设置 `LESS_ATMOSPHERE_MIRROR` 可将本发布用作下载镜像。已缓存的文件可在 `LESS_ATMOSPHERE_OFFLINE=1` 下离线使用。旧版 LESS 请显式设置此镜像。热红外模拟需要支持热红外 `Atmosphere3D` 的 LESS 版本。使用数据时请引用清单和 H5 中所列的原始来源。
+~~~python
+from less.atmosphere.coupled import Atmosphere3D
 
+air = Atmosphere3D.standard(
+    "us76", absorption_database=["O3", "NO2"],
+    include_rayleigh=True, aerosol="sea_salt", aot550=0.15,
+    aerosol_relative_humidity_percent=80,
+)
+~~~
+
+将 `air` 传入 `less.Illumination(source=less.Sun(zenith=30), atmosphere=air)`，
+即可配合可见光传感器使用，例如选择 450、550 和 625 nm。气体吸收由
+`absorption_database` 选择，分子散射由 `include_rayleigh` 启用，`aot550` 设置
+气溶胶含量。使用 `ThermalImager` 时，`absorption_database="thermal"` 选择官方热红外
+气体、碰撞诱导吸收和水汽连续吸收表，再设置场景所需的痕量气体丰度。完整影像和三维云
+示例见教程。[中文教程](https://lessrt.org/less3-doc/zh/16-illumination-and-atmosphere.html)
+
+### 2. 手动下载与离线使用
+
+在发布页底部 **Assets** 列表中点文件名下载。保留原名，把 `O3.h5` 放入
+`data/atmospheric-optics-database/shortwave/`，把 `O3-8000-14000nm.h5` 放入
+`data/atmospheric-optics-database/thermal/`。每个文件所属分库都可以在文件清单里查到。
+清单随 LESS 安装。表放到其他盘时，在大气模型和云光学表函数里都设置
+`data_dir="D:/LESS/data"`。[发布页](https://github.com/jianboqi/less-res/releases/tag/atmospheric-optics-v0.1.0) · [文件清单](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/assets.json)
+
+整库离线使用时，在联网机器运行下方代码，然后复制生成的目录。短波约 3.94 GB，
+热红外约 7.08 GB。只下载热红外时用 `library="thermal"`，下载两套库时省略 `library`。
+
+~~~python
+from less.atmosphere import download_optics_data
+
+download_optics_data(data_dir="data", library="shortwave")
+~~~
+
+### 3. 波长覆盖及数据来源
+
+波长覆盖图列出各组分的来源、适用条件和缺口。恰好 8 µm 使用热红外上段，
+跨 8 µm 的响应读取两段。热红外矿尘文件可供查阅。模拟冰云时使用 Baum v3.6 源节点。
+使用数据时请引用清单和 H5 中所列的原始来源。
+[下载交互式覆盖图](https://github.com/jianboqi/less-res/releases/download/atmospheric-optics-v0.1.0/wavelength-coverage.html)
